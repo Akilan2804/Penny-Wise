@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-primary: #004352;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #0F5C6E;
+  --color-secondary: #855400;
+  --color-secondary-container: #FEB95F;
+  --color-tertiary: #2F3B65;
+  --color-success: #1B6B46;
+  --color-success-container: #D2F4E0;
+  --color-warning: #885200;
+  --color-warning-container: #FFDDBB;
+  --color-error: #BA1A1A;
+  --color-error-container: #FFDAD5;
+
+  --font-display: "Wix Madefor Display", system-ui, sans-serif;
+  --font-sans: "Instrument Sans", system-ui, sans-serif;
+  --font-mono: "Spline Sans Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: #F7F9FF;
+    color: #141C25;
+  }
+
+  .dark body {
+    background-color: #0B141C;
+    color: #DAE3EF;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,53 @@
+import { detectPlatform } from './platform';
+
+const API_BASE = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080';
+const APP_VERSION = '0.1.0';
+
+let inMemoryAccessToken: string | null = null;
+
+export function setAccessToken(token: string | null) {
+  inMemoryAccessToken = token;
+}
+
+export function getAccessToken(): string | null {
+  return inMemoryAccessToken;
+}
+
+export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const headers = new Headers(init.headers);
+  if (!headers.has('Content-Type') && init.body && typeof init.body === 'string') {
+    headers.set('Content-Type', 'application/json');
+  }
+  headers.set('X-Platform', detectPlatform());
+  headers.set('X-App-Version', APP_VERSION);
+  if (inMemoryAccessToken) {
+    headers.set('Authorization', `Bearer ${inMemoryAccessToken}`);
+  }
+
+  const res = await fetch(`${API_BASE}${path}`, {
+    ...init,
+    headers,
+    credentials: 'include',
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    let message = `Request failed (${res.status})`;
+    try {
+      const json = JSON.parse(text);
+      message = json.detail || json.message || message;
+    } catch {
+      if (text) message = text;
+    }
+    throw new Error(message);
+  }
+
+  if (res.status === 204) {
+    return undefined as T;
+  }
+  const contentType = res.headers.get('content-type') || '';
+  if (contentType.includes('text/csv')) {
+    return (await res.text()) as unknown as T;
+  }
+  return res.json() as Promise<T>;
+}

@@ -1,0 +1,18 @@
+# Dependencies & Build Outputs
+frontend/node_modules/
+frontend/dist/
+frontend/android/.gradle/
+frontend/android/app/build/
+frontend/android/build/
+backend/target/
+
+# Environment & Local Secrets
+.env
+.env.local
+.env.*.local
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.idea/
+*.iml

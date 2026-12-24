@@ -1,0 +1,60 @@
+package com.pennywise.finance;
+
+import com.pennywise.common.MoneyUtils;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/v1/insights")
+public class InsightsController {
+
+    private final TransactionRepository transactionRepository;
+
+    public InsightsController(TransactionRepository transactionRepository) {
+        this.transactionRepository = transactionRepository;
+    }
+
+    @GetMapping("/summary")
+    public ResponseEntity<Map<String, Object>> summary(Authentication auth) {
+        List<TransactionEntity> txs = transactionRepository.findVisibleToUser(auth.getName());
+        long income = txs.stream().filter(t -> "INCOME".equals(t.getType())).mapToLong(TransactionEntity::getAmountMinor).sum();
+        long expense = txs.stream().filter(t -> "EXPENSE".equals(t.getType())).mapToLong(TransactionEntity::getAmountMinor).sum();
+        long shared = txs.stream().filter(t -> "SHARED".equals(t.getVisibility()) && "EXPENSE".equals(t.getType())).mapToLong(TransactionEntity::getAmountMinor).sum();
+
+        return ResponseEntity.ok(Map.of(
+                "totalIncome", MoneyUtils.fromMinorUnits(income),
+                "totalExpense", MoneyUtils.fromMinorUnits(expense),
+                "netCashflow", MoneyUtils.fromMinorUnits(income - expense),
+                "sharedExpense", MoneyUtils.fromMinorUnits(shared),
+                "transactionCount", txs.size(),
+                "currency", "USD"
+        ));
+    }
+
+    @GetMapping("/trends")
+    public ResponseEntity<List<Map<String, Object>>> trends(Authentication auth) {
+        List<TransactionEntity> txs = transactionRepository.findVisibleToUser(auth.getName());
+        Map<String, long[]> byMonth = new java.util.TreeMap<>();
+        for (TransactionEntity t : txs) {
+            String month = t.getOccurredAt().toString().substring(0, 7);
+            long[] totals = byMonth.computeIfAbsent(month, k -> new long[2]);
+            if ("INCOME".equals(t.getType())) totals[0] += t.getAmountMinor();
+            if ("EXPENSE".equals(t.getType())) totals[1] += t.getAmountMinor();
+        }
+        List<Map<String, Object>> result = byMonth.entrySet().stream()
+                .map(e -> Map.<String, Object>of(
+                        "month", e.getKey(),
+                        "income", MoneyUtils.fromMinorUnits(e.getValue()[0]),
+                        "expense", MoneyUtils.fromMinorUnits(e.getValue()[1]),
+                        "net", MoneyUtils.fromMinorUnits(e.getValue()[0] - e.getValue()[1])
+                ))
+                .toList();
+        return ResponseEntity.ok(result);
+    }
+}
