@@ -30,8 +30,19 @@ spring:
 server:
   port: ${PORT:8080}
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when_authorized
+
 pennywise:
   app-url: ${APP_BASE_URL:http://localhost:5173}
+  cookie:
+    secure: ${COOKIE_SECURE:false}
   jwt:
     secret: ${JWT_SECRET:change-me-in-production-pennywise-super-secret-key-256-bits}
     access-token-ttl-minutes: 15

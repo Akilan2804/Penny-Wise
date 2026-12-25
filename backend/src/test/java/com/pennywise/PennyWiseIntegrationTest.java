@@ -166,5 +166,47 @@ class PennyWiseIntegrationTest {
                             {"title":"Internet Bill","amount":"65.00","type":"EXPENSE","frequency":"MONTHLY"}
                         """))
                 .andExpect(status().isCreated());
+
+        // 10. Security & Business Rule Verification
+        // Non-admin user cannot access /api/v1/admin/overview (403)
+        mockMvc.perform(get("/api/v1/admin/overview")
+                        .header("Authorization", "Bearer " + tokenA))
+                .andExpect(status().isForbidden());
+
+        // Outdated app version receives 426 Upgrade Required (FR-53)
+        mockMvc.perform(get("/api/v1/me")
+                        .header("Authorization", "Bearer " + tokenA)
+                        .header("X-App-Version", "0.0.1"))
+                .andExpect(status().isUpgradeRequired());
+
+        // Invalid registration input returns 400 ProblemDetail with correlationId
+        mockMvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {"email":"not-an-email","password":"short","fullName":""}
+                        """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors").isMap())
+                .andExpect(jsonPath("$.correlationId").isNotEmpty());
+
+        // BR-10: User A cannot create a second workspace
+        mockMvc.perform(post("/api/v1/workspaces")
+                        .header("Authorization", "Bearer " + tokenA)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {"name":"Second Workspace","defaultCurrency":"USD"}
+                        """))
+                .andExpect(status().isBadRequest());
+
+        // BR-14: Deleting shared transaction revokes share so User B no longer sees it
+        mockMvc.perform(delete("/api/v1/transactions/" + txId)
+                        .header("Authorization", "Bearer " + tokenA))
+                .andExpect(status().isNoContent());
+
+        MvcResult listBAfterDelete = mockMvc.perform(get("/api/v1/transactions")
+                        .header("Authorization", "Bearer " + tokenB))
+                .andExpect(status().isOk())
+                .andReturn();
+        assertThat(objectMapper.readTree(listBAfterDelete.getResponse().getContentAsString()).get("items")).isEmpty();
     }
 }

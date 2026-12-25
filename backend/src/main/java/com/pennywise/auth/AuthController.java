@@ -22,10 +22,16 @@ public class AuthController {
 
     private final AuthService authService;
     private final com.pennywise.notification.EmailService emailService;
+    private final boolean secureCookie;
 
-    public AuthController(AuthService authService, com.pennywise.notification.EmailService emailService) {
+    public AuthController(
+            AuthService authService,
+            com.pennywise.notification.EmailService emailService,
+            @org.springframework.beans.factory.annotation.Value("${pennywise.cookie.secure:false}") boolean secureCookie
+    ) {
         this.authService = authService;
         this.emailService = emailService;
+        this.secureCookie = secureCookie;
     }
 
     public record RegisterRequest(
@@ -95,7 +101,8 @@ public class AuthController {
         authService.logout(rawToken);
         ResponseCookie clearCookie = ResponseCookie.from(REFRESH_COOKIE, "")
                 .httpOnly(true)
-                .sameSite("Lax")
+                .secure(secureCookie)
+                .sameSite(secureCookie ? "None" : "Lax")
                 .path("/api/v1/auth")
                 .maxAge(0)
                 .build();
@@ -144,7 +151,8 @@ public class AuthController {
         } else {
             ResponseCookie cookie = ResponseCookie.from(REFRESH_COOKIE, tokens.refreshToken())
                     .httpOnly(true)
-                    .sameSite("Lax")
+                    .secure(secureCookie)
+                    .sameSite(secureCookie ? "None" : "Lax")
                     .path("/api/v1/auth")
                     .maxAge(Duration.ofDays(30))
                     .build();
