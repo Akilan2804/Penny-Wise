@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from './AuthContext';
 import { apiFetch } from '../../lib/api';
 import { Lock } from 'lucide-react';
@@ -12,12 +12,21 @@ export function AuthScreen() {
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [slowNotice, setSlowNotice] = useState(false);
+
+  // Pre-warm Render backend as soon as the sign-in page opens
+  useEffect(() => {
+    const base = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080';
+    fetch(`${base}/actuator/health`).catch(() => {});
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setInfo(null);
     setLoading(true);
+    setSlowNotice(false);
+    const slowTimer = window.setTimeout(() => setSlowNotice(true), 3000);
     try {
       if (mode === 'login') {
         await login(email, password);
@@ -33,6 +42,8 @@ export function AuthScreen() {
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Authentication failed');
     } finally {
+      window.clearTimeout(slowTimer);
+      setSlowNotice(false);
       setLoading(false);
     }
   };
@@ -138,6 +149,12 @@ export function AuthScreen() {
           >
             {loading ? 'Please wait...' : mode === 'login' ? 'Sign in' : mode === 'register' ? 'Create account' : 'Send reset link'}
           </button>
+
+          {slowNotice && (
+            <p className="text-xs text-center text-[#40484B] dark:text-[#BFC8CC]">
+              Waking up server (first request after inactivity can take ~30–50s)...
+            </p>
+          )}
 
           {mode === 'login' && (
             <button
