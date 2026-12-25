@@ -25,7 +25,7 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}, retried 
   }
 
   const controller = new AbortController();
-  const timeoutId = window.setTimeout(() => controller.abort(), 20000);
+  const timeoutId = window.setTimeout(() => controller.abort(), 75000);
   let res: Response;
   try {
     res = await fetch(`${API_BASE}${path}`, {
