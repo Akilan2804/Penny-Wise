@@ -24,6 +24,14 @@ export function DashboardView({ onOpenAdd }: { onOpenAdd: () => void }) {
       apiFetch<{ month: string; income: string; expense: string; net: string }[]>('/api/v1/insights/trends'),
   });
 
+  const { data: categories } = useQuery({
+    queryKey: ['insights-categories'],
+    queryFn: () =>
+      apiFetch<{ category: string; amount: string; amountMinor: number }[]>('/api/v1/insights/categories'),
+  });
+
+  const maxCategoryMinor = Math.max(1, ...(categories?.map((c) => c.amountMinor) ?? [1]));
+
   const handleExport = async () => {
     const csv = await apiFetch<string>('/api/v1/transactions/export');
     await exportCsvFile('pennywise-transactions.csv', csv);
@@ -102,6 +110,28 @@ export function DashboardView({ onOpenAdd }: { onOpenAdd: () => void }) {
             <p className="mt-1 text-xs text-[#40484B] dark:text-[#BFC8CC]">
               Explicitly shared expenses
             </p>
+          </div>
+        </div>
+      )}
+
+      {categories && categories.length > 0 && (
+        <div className="p-5 rounded-[10px] bg-white dark:bg-[#141C25] border border-[#BFC8CC]/40 dark:border-[#2D363E] space-y-3">
+          <h2 className="text-sm font-semibold">Spending by Category</h2>
+          <div className="space-y-2.5">
+            {categories.map((c) => (
+              <div key={c.category} className="space-y-1">
+                <div className="flex justify-between text-xs">
+                  <span className="font-medium">{c.category}</span>
+                  <span className="font-mono tabular-nums">${c.amount}</span>
+                </div>
+                <div className="h-2 rounded-full bg-[#E6EFFA] dark:bg-[#222B33] overflow-hidden">
+                  <div
+                    className="h-full bg-[#004352] dark:bg-[#90D0E5]"
+                    style={{ width: `${Math.round((c.amountMinor * 100) / maxCategoryMinor)}%` }}
+                  />
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       )}

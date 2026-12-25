@@ -13,7 +13,7 @@ export function getAccessToken(): string | null {
   return inMemoryAccessToken;
 }
 
-export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+export async function apiFetch<T>(path: string, init: RequestInit = {}, retried = false): Promise<T> {
   const headers = new Headers(init.headers);
   if (!headers.has('Content-Type') && init.body && typeof init.body === 'string') {
     headers.set('Content-Type', 'application/json');
@@ -29,6 +29,21 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
     headers,
     credentials: 'include',
   });
+
+  if (res.status === 401 && !retried && !path.startsWith('/api/v1/auth/')) {
+    const refreshRes = await fetch(`${API_BASE}/api/v1/auth/refresh`, {
+      method: 'POST',
+      headers: { 'X-Platform': detectPlatform(), 'X-App-Version': APP_VERSION },
+      credentials: 'include',
+    });
+    if (refreshRes.ok) {
+      const data = (await refreshRes.json()) as { accessToken?: string };
+      if (data.accessToken) {
+        setAccessToken(data.accessToken);
+        return apiFetch<T>(path, init, true);
+      }
+    }
+  }
 
   if (!res.ok) {
     const text = await res.text();

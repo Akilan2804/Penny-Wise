@@ -57,4 +57,23 @@ public class InsightsController {
                 .toList();
         return ResponseEntity.ok(result);
     }
+
+    @GetMapping("/categories")
+    public ResponseEntity<List<Map<String, Object>>> byCategory(Authentication auth) {
+        List<TransactionEntity> txs = transactionRepository.findVisibleToUser(auth.getName());
+        Map<String, Long> totals = new java.util.LinkedHashMap<>();
+        for (TransactionEntity t : txs) {
+            if (!"EXPENSE".equals(t.getType())) continue;
+            String key = t.getCategoryId() != null ? t.getCategoryId() : "Uncategorized";
+            totals.merge(key, t.getAmountMinor(), Long::sum);
+        }
+        List<Map<String, Object>> result = totals.entrySet().stream()
+                .map(e -> Map.<String, Object>of(
+                        "category", e.getKey(),
+                        "amount", MoneyUtils.fromMinorUnits(e.getValue()),
+                        "amountMinor", e.getValue()
+                ))
+                .toList();
+        return ResponseEntity.ok(result);
+    }
 }

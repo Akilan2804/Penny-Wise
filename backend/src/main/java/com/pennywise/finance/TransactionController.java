@@ -1,6 +1,7 @@
 package com.pennywise.finance;
 
 import com.pennywise.common.MoneyUtils;
+import com.pennywise.planning.BudgetAlertService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.http.HttpHeaders;
@@ -19,9 +20,14 @@ import java.util.Map;
 public class TransactionController {
 
     private final TransactionRepository transactionRepository;
+    private final BudgetAlertService budgetAlertService;
 
-    public TransactionController(TransactionRepository transactionRepository) {
+    public TransactionController(
+            TransactionRepository transactionRepository,
+            BudgetAlertService budgetAlertService
+    ) {
         this.transactionRepository = transactionRepository;
+        this.budgetAlertService = budgetAlertService;
     }
 
     public record CreateTransactionRequest(
@@ -121,6 +127,9 @@ public class TransactionController {
         entity.setOccurredAt(request.occurredAt() != null ? request.occurredAt() : Instant.now());
 
         TransactionEntity saved = transactionRepository.save(entity);
+        if ("EXPENSE".equals(saved.getType())) {
+            budgetAlertService.checkAlertsForUser(auth.getName());
+        }
         return ResponseEntity.status(201).body(TransactionDto.from(saved));
     }
 

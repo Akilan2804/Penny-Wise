@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '../../lib/api';
-import { Lock, Users, Trash2, Search, RotateCcw, Pencil } from 'lucide-react';
+import { Lock, Users, Trash2, Search, RotateCcw, Pencil, Upload, Paperclip } from 'lucide-react';
 
 export interface TransactionItem {
   id: string;
@@ -119,6 +119,40 @@ export function TransactionsView({
     onSuccess: () => qc.invalidateQueries({ queryKey: ['recurring-rules'] }),
   });
 
+  const handleCsvImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const text = await file.text();
+    const lines = text.split(/\r?\n/).filter(Boolean).slice(1);
+    const rows = lines
+      .map((line) => {
+        const [csvTitle, csvAmount, csvType] = line.split(',').map((s) => s.trim().replace(/^"|"$/g, ''));
+        if (!csvTitle || !csvAmount) return null;
+        return { title: csvTitle, amount: csvAmount, type: csvType || 'EXPENSE', currency: 'USD' };
+      })
+      .filter(Boolean);
+    if (rows.length > 0) {
+      await apiFetch('/api/v1/transactions/import', { method: 'POST', body: JSON.stringify(rows) });
+      qc.invalidateQueries({ queryKey: ['transactions'] });
+      qc.invalidateQueries({ queryKey: ['insights-summary'] });
+    }
+    e.target.value = '';
+  };
+
+  const handleAttachReceipt = async (txId: string, e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    await apiFetch(`/api/v1/transactions/${txId}/attachments`, {
+      method: 'POST',
+      body: JSON.stringify({
+        fileName: file.name,
+        contentType: file.type || 'application/octet-stream',
+        sizeBytes: file.size,
+      }),
+    });
+    e.target.value = '';
+  };
+
   const toggleShareMutation = useMutation({
     mutationFn: (tx: TransactionItem) =>
       tx.visibility === 'SHARED'
@@ -142,6 +176,11 @@ export function TransactionsView({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold tracking-tight">Transactions</h1>
         <div className="flex items-center gap-2">
+          <label className="min-h-[44px] px-3 rounded-lg border border-[#BFC8CC] dark:border-[#2D363E] text-xs font-medium flex items-center gap-1.5 cursor-pointer">
+            <Upload className="w-3.5 h-3.5" />
+            Import CSV
+            <input type="file" accept=".csv" onChange={handleCsvImport} className="hidden" />
+          </label>
           <button
             onClick={() => setShowDeleted((v) => !v)}
             className="min-h-[44px] px-3 rounded-lg border border-[#BFC8CC] dark:border-[#2D363E] text-xs font-medium"
@@ -207,6 +246,13 @@ export function TransactionsView({
                   </button>
                 ) : (
                   <>
+                    <label
+                      aria-label="Attach receipt"
+                      className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg hover:bg-[#ECF4FF] dark:hover:bg-[#182029] cursor-pointer"
+                    >
+                      <Paperclip className="w-4 h-4" />
+                      <input type="file" onChange={(e) => handleAttachReceipt(tx.id, e)} className="hidden" />
+                    </label>
                     <button
                       onClick={() => setEditingTx(tx)}
                       aria-label="Edit transaction"
