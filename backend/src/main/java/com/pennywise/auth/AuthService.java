@@ -1,5 +1,6 @@
 package com.pennywise.auth;
 
+import com.pennywise.notification.EmailService;
 import com.pennywise.user.UserEntity;
 import com.pennywise.user.UserRepository;
 import com.pennywise.user.UserSessionEntity;
@@ -30,6 +31,7 @@ public class AuthService {
     private final VerificationTokenRepository verificationTokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final EmailService emailService;
     private final long refreshTtlDays;
 
     public AuthService(
@@ -38,6 +40,7 @@ public class AuthService {
             VerificationTokenRepository verificationTokenRepository,
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
+            EmailService emailService,
             @Value("${pennywise.jwt.refresh-token-ttl-days:30}") long refreshTtlDays
     ) {
         this.userRepository = userRepository;
@@ -45,6 +48,7 @@ public class AuthService {
         this.verificationTokenRepository = verificationTokenRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.emailService = emailService;
         this.refreshTtlDays = refreshTtlDays;
     }
 
@@ -58,6 +62,8 @@ public class AuthService {
         user.setPasswordHash(passwordEncoder.encode(password));
         user.setFullName(fullName.trim());
         userRepository.save(user);
+        String verifyToken = createVerificationToken(user.getEmail(), "EMAIL_VERIFY");
+        emailService.sendVerificationEmail(user.getEmail(), verifyToken);
         return issueSessionTokens(user, platform, deviceLabel);
     }
 

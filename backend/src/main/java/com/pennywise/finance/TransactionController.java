@@ -191,4 +191,26 @@ public class TransactionController {
                 .contentType(MediaType.parseMediaType("text/csv"))
                 .body(sb.toString());
     }
+
+    @PostMapping("/import")
+    @Transactional
+    public ResponseEntity<Map<String, Object>> importCsv(
+            Authentication auth,
+            @RequestBody List<CreateTransactionRequest> rows
+    ) {
+        int imported = 0;
+        for (CreateTransactionRequest row : rows) {
+            TransactionEntity entity = new TransactionEntity();
+            entity.setOwnerUserId(auth.getName());
+            entity.setType(row.type().toUpperCase());
+            entity.setAmountMinor(MoneyUtils.toMinorUnits(row.amount()));
+            entity.setCurrency(row.currency() != null ? row.currency().toUpperCase() : "USD");
+            entity.setTitle(row.title().trim());
+            entity.setVisibility("PRIVATE");
+            entity.setOccurredAt(row.occurredAt() != null ? row.occurredAt() : Instant.now());
+            transactionRepository.save(entity);
+            imported++;
+        }
+        return ResponseEntity.status(201).body(Map.of("imported", imported));
+    }
 }

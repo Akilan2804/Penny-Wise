@@ -21,9 +21,11 @@ public class AuthController {
     private static final String REFRESH_COOKIE = "pw_refresh";
 
     private final AuthService authService;
+    private final com.pennywise.notification.EmailService emailService;
 
-    public AuthController(AuthService authService) {
+    public AuthController(AuthService authService, com.pennywise.notification.EmailService emailService) {
         this.authService = authService;
+        this.emailService = emailService;
     }
 
     public record RegisterRequest(
@@ -109,7 +111,12 @@ public class AuthController {
 
     @PostMapping("/forgot-password")
     public ResponseEntity<Map<String, Object>> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
-        authService.createVerificationToken(request.email(), "PASSWORD_RESET");
+        try {
+            String token = authService.createVerificationToken(request.email(), "PASSWORD_RESET");
+            emailService.sendPasswordResetEmail(request.email(), token);
+        } catch (IllegalArgumentException ignored) {
+            // Do not leak account existence
+        }
         return ResponseEntity.ok(Map.of("message", "If that email exists, a reset link has been sent."));
     }
 
