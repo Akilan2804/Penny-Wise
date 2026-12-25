@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -29,11 +30,13 @@ public class EmailService {
         this.appUrl = appUrl;
     }
 
+    @Async
     public void sendVerificationEmail(String to, String rawToken) {
         String link = appUrl + "/?verifyToken=" + rawToken;
         send(to, "Verify your PennyWise email", "Click to verify your email: " + link);
     }
 
+    @Async
     public void sendPasswordResetEmail(String to, String rawToken) {
         String link = appUrl + "/?resetToken=" + rawToken;
         send(to, "Reset your PennyWise password", "Click to reset your password: " + link);
