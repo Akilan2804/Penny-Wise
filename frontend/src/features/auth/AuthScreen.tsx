@@ -52,11 +52,13 @@ export function AuthScreen() {
     <div className="min-h-screen flex items-center justify-center bg-[#F7F9FF] dark:bg-[#0B141C] p-4">
       <div className="w-full max-w-md rounded-[10px] bg-white dark:bg-[#141C25] border border-[#BFC8CC]/40 dark:border-[#2D363E] p-6 sm:p-8 space-y-6 shadow-sm">
         <div className="flex items-center gap-3">
-          <img
-            src="/logo.jpg"
-            alt="PennyWise logo"
-            className="w-11 h-11 rounded-lg object-cover border border-[#BFC8CC]/40"
-          />
+          <div className="w-12 h-12 rounded-full overflow-hidden ring-1 ring-[#855400]/40 shadow-xs shrink-0 bg-[#FAF6EE]">
+            <img
+              src="/logo.jpg"
+              alt="PennyWise"
+              className="w-full h-full object-cover scale-125"
+            />
+          </div>
           <div>
             <h1 className="text-xl font-semibold">PennyWise</h1>
             <p className="text-xs text-[#40484B] dark:text-[#BFC8CC]">

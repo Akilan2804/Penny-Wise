@@ -89,11 +89,13 @@ function AppShell() {
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex md:w-60 md:flex-col border-r border-[#BFC8CC]/40 dark:border-[#2D363E] bg-white dark:bg-[#141C25] p-4 gap-6">
         <div className="flex items-center gap-2.5 px-2">
-          <img
-            src="/logo.jpg"
-            alt="PennyWise logo"
-            className="w-9 h-9 rounded-lg object-cover border border-[#BFC8CC]/40"
-          />
+          <div className="w-9 h-9 rounded-full overflow-hidden ring-1 ring-[#855400]/40 shadow-xs shrink-0 bg-[#FAF6EE]">
+            <img
+              src="/logo.jpg"
+              alt="PennyWise"
+              className="w-full h-full object-cover scale-125"
+            />
+          </div>
           <span className="font-semibold text-lg tracking-tight">PennyWise</span>
         </div>
 
@@ -131,11 +133,13 @@ function AppShell() {
       <div className="flex-1 flex flex-col pb-20 md:pb-0">
         <header className="h-16 px-4 md:px-8 border-b border-[#BFC8CC]/40 dark:border-[#2D363E] bg-white/80 dark:bg-[#141C25]/80 backdrop-blur flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <img
-              src="/logo.jpg"
-              alt="PennyWise logo"
-              className="md:hidden w-8 h-8 rounded-lg object-cover border border-[#BFC8CC]/40"
-            />
+            <div className="md:hidden w-8 h-8 rounded-full overflow-hidden ring-1 ring-[#855400]/40 shrink-0 bg-[#FAF6EE]">
+              <img
+                src="/logo.jpg"
+                alt="PennyWise"
+                className="w-full h-full object-cover scale-125"
+              />
+            </div>
             <button
               onClick={() => setActiveWorkspace(activeWorkspace ? null : activeWorkspace)}
               className="min-h-[44px] px-3 rounded-lg bg-[#ECF4FF] dark:bg-[#182029] text-sm font-medium flex items-center gap-2"
