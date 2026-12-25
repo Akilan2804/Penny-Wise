@@ -7,6 +7,9 @@ export interface UserProfile {
   fullName: string;
   defaultCurrency: string;
   aiConsentEnabled: boolean;
+  notifyEmail?: boolean;
+  notifyPush?: boolean;
+  role?: string;
 }
 
 interface AuthContextValue {

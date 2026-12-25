@@ -27,6 +27,15 @@ export function SettingsView() {
     onSuccess: () => refreshProfile(),
   });
 
+  const updatePrefsMutation = useMutation({
+    mutationFn: (patch: { defaultCurrency?: string; notifyEmail?: boolean; notifyPush?: boolean }) =>
+      apiFetch('/api/v1/me', {
+        method: 'PATCH',
+        body: JSON.stringify(patch),
+      }),
+    onSuccess: () => refreshProfile(),
+  });
+
   const revokeMutation = useMutation({
     mutationFn: (id: string) => apiFetch(`/api/v1/me/sessions/${id}`, { method: 'DELETE' }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['sessions'] }),
@@ -42,9 +51,39 @@ export function SettingsView() {
       <h1 className="text-2xl font-semibold tracking-tight">Settings &amp; Privacy</h1>
 
       <div className="p-5 rounded-[10px] bg-white dark:bg-[#141C25] border border-[#BFC8CC]/40 dark:border-[#2D363E] space-y-3">
-        <h2 className="font-semibold">Account</h2>
+        <h2 className="font-semibold">Account &amp; Preferences</h2>
         <p className="text-sm">{user?.fullName} ({user?.email})</p>
         <div className="flex items-center justify-between pt-2">
+          <span className="text-sm">Default Currency</span>
+          <select
+            value={user?.defaultCurrency ?? 'USD'}
+            onChange={(e) => updatePrefsMutation.mutate({ defaultCurrency: e.target.value })}
+            className="min-h-[44px] px-3 rounded-lg bg-[#ECF4FF] dark:bg-[#182029] text-xs font-medium"
+          >
+            {['USD', 'EUR', 'GBP', 'INR', 'CAD'].map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
+        </div>
+        <div className="flex items-center justify-between">
+          <span className="text-sm">Email Notifications</span>
+          <button
+            onClick={() => updatePrefsMutation.mutate({ notifyEmail: !(user?.notifyEmail ?? true) })}
+            className="min-h-[44px] px-3 rounded-lg bg-[#ECF4FF] dark:bg-[#182029] text-xs font-medium"
+          >
+            {(user?.notifyEmail ?? true) ? 'On' : 'Off'}
+          </button>
+        </div>
+        <div className="flex items-center justify-between">
+          <span className="text-sm">Mobile Push Notifications</span>
+          <button
+            onClick={() => updatePrefsMutation.mutate({ notifyPush: !(user?.notifyPush ?? true) })}
+            className="min-h-[44px] px-3 rounded-lg bg-[#ECF4FF] dark:bg-[#182029] text-xs font-medium"
+          >
+            {(user?.notifyPush ?? true) ? 'On' : 'Off'}
+          </button>
+        </div>
+        <div className="flex items-center justify-between">
           <span className="text-sm">AI Finance Assistant Consent</span>
           <button
             onClick={() => toggleAiMutation.mutate(!user?.aiConsentEnabled)}

@@ -81,10 +81,16 @@ public class TransactionController {
             Authentication auth,
             @RequestParam(required = false) String type,
             @RequestParam(required = false) String visibility,
-            @RequestParam(required = false) String search
+            @RequestParam(required = false) String search,
+            @RequestParam(defaultValue = "false") boolean includeDeleted
     ) {
-        List<TransactionDto> items = transactionRepository.findVisibleToUser(auth.getName())
+        List<TransactionEntity> source = includeDeleted
+                ? transactionRepository.findAllOwnedByUser(auth.getName())
+                : transactionRepository.findVisibleToUser(auth.getName());
+
+        List<TransactionDto> items = source
                 .stream()
+                .filter(t -> !includeDeleted || t.isDeleted())
                 .filter(t -> type == null || t.getType().equalsIgnoreCase(type))
                 .filter(t -> visibility == null || t.getVisibility().equalsIgnoreCase(visibility))
                 .filter(t -> search == null || search.isBlank()

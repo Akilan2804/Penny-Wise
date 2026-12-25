@@ -40,7 +40,8 @@ public class MeController {
                 "emailVerified", user.isEmailVerified(),
                 "aiConsentEnabled", user.isAiConsentEnabled(),
                 "notifyEmail", user.isNotifyEmail(),
-                "notifyPush", user.isNotifyPush()
+                "notifyPush", user.isNotifyPush(),
+                "role", user.getRole()
         ));
     }
 

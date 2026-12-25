@@ -19,5 +19,12 @@ public interface TransactionRepository extends JpaRepository<TransactionEntity, 
     """)
     List<TransactionEntity> findVisibleToUser(String userId);
 
+    @Query("""
+        SELECT t FROM TransactionEntity t
+        WHERE t.ownerUserId = :userId
+        ORDER BY t.occurredAt DESC
+    """)
+    List<TransactionEntity> findAllOwnedByUser(String userId);
+
     Optional<TransactionEntity> findByIdAndOwnerUserId(String id, String ownerUserId);
 }

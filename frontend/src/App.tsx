@@ -14,7 +14,9 @@ import {
   Lock,
   ChevronDown,
   Bell,
+  ShieldAlert,
 } from 'lucide-react';
+import { AdminView } from './features/admin/AdminView';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from './lib/api';
 import { AuthProvider, useAuth } from './features/auth/AuthContext';
@@ -29,7 +31,7 @@ import { SettingsView } from './features/settings/SettingsView';
 
 const queryClient = new QueryClient();
 
-type NavTab = 'home' | 'transactions' | 'budgets' | 'goals' | 'family' | 'assistant' | 'settings';
+type NavTab = 'home' | 'transactions' | 'budgets' | 'goals' | 'family' | 'assistant' | 'settings' | 'admin';
 
 function AppShell() {
   const { user } = useAuth();
@@ -74,6 +76,7 @@ function AppShell() {
     { id: 'family', label: 'Family', icon: Users },
     { id: 'assistant', label: 'Assistant', icon: Sparkles },
     { id: 'settings', label: 'Settings', icon: Settings },
+    ...(user.role === 'ADMIN' ? [{ id: 'admin' as const, label: 'Admin', icon: ShieldAlert }] : []),
   ];
 
   const openAddTransaction = () => {
@@ -202,6 +205,7 @@ function AppShell() {
           )}
           {activeTab === 'assistant' && <AiAssistantView />}
           {activeTab === 'settings' && <SettingsView />}
+          {activeTab === 'admin' && user.role === 'ADMIN' && <AdminView />}
         </main>
       </div>
 
