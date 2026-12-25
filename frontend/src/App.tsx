@@ -89,9 +89,11 @@ function AppShell() {
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex md:w-60 md:flex-col border-r border-[#BFC8CC]/40 dark:border-[#2D363E] bg-white dark:bg-[#141C25] p-4 gap-6">
         <div className="flex items-center gap-2.5 px-2">
-          <div className="w-8 h-8 rounded-lg bg-[#004352] dark:bg-[#90D0E5] flex items-center justify-center text-white dark:text-[#003642] font-bold">
-            P
-          </div>
+          <img
+            src="/logo.jpg"
+            alt="PennyWise logo"
+            className="w-9 h-9 rounded-lg object-cover border border-[#BFC8CC]/40"
+          />
           <span className="font-semibold text-lg tracking-tight">PennyWise</span>
         </div>
 
@@ -128,10 +130,16 @@ function AppShell() {
       {/* Main Content */}
       <div className="flex-1 flex flex-col pb-20 md:pb-0">
         <header className="h-16 px-4 md:px-8 border-b border-[#BFC8CC]/40 dark:border-[#2D363E] bg-white/80 dark:bg-[#141C25]/80 backdrop-blur flex items-center justify-between">
-          <button
-            onClick={() => setActiveWorkspace(activeWorkspace ? null : activeWorkspace)}
-            className="min-h-[44px] px-3 rounded-lg bg-[#ECF4FF] dark:bg-[#182029] text-sm font-medium flex items-center gap-2"
-          >
+          <div className="flex items-center gap-2">
+            <img
+              src="/logo.jpg"
+              alt="PennyWise logo"
+              className="md:hidden w-8 h-8 rounded-lg object-cover border border-[#BFC8CC]/40"
+            />
+            <button
+              onClick={() => setActiveWorkspace(activeWorkspace ? null : activeWorkspace)}
+              className="min-h-[44px] px-3 rounded-lg bg-[#ECF4FF] dark:bg-[#182029] text-sm font-medium flex items-center gap-2"
+            >
             {activeWorkspace ? (
               <>
                 <Users className="w-4 h-4 text-[#855400] dark:text-[#FEB95F]" />
@@ -144,7 +152,8 @@ function AppShell() {
               </>
             )}
             <ChevronDown className="w-4 h-4 opacity-60" />
-          </button>
+            </button>
+          </div>
 
           <div className="flex items-center gap-1 relative">
             <button
