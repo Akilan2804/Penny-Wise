@@ -24,11 +24,18 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}, retried 
     headers.set('Authorization', `Bearer ${inMemoryAccessToken}`);
   }
 
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...init,
-    headers,
-    credentials: 'include',
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}${path}`, {
+      ...init,
+      headers,
+      credentials: 'include',
+    });
+  } catch {
+    throw new Error(
+      `Cannot reach backend (${API_BASE}). If using Render free tier, wait ~50s for wake-up; otherwise verify VITE_API_BASE_URL in Vercel and CORS_ALLOWED_ORIGINS on Render.`
+    );
+  }
 
   if (res.status === 401 && !retried && !path.startsWith('/api/v1/auth/')) {
     const refreshRes = await fetch(`${API_BASE}/api/v1/auth/refresh`, {

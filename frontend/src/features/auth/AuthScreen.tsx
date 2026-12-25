@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from './AuthContext';
+import { apiFetch } from '../../lib/api';
 import { Lock } from 'lucide-react';
 
 export function AuthScreen() {
@@ -23,12 +24,10 @@ export function AuthScreen() {
       } else if (mode === 'register') {
         await register(email, password, fullName);
       } else {
-        const res = await fetch(`${import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080'}/api/v1/auth/forgot-password`, {
+        await apiFetch('/api/v1/auth/forgot-password', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email }),
         });
-        if (!res.ok) throw new Error('Could not send reset email');
         setInfo('If that email exists, a password reset link has been sent.');
       }
     } catch (err) {
