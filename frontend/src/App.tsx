@@ -34,7 +34,7 @@ const queryClient = new QueryClient();
 type NavTab = 'home' | 'transactions' | 'budgets' | 'goals' | 'family' | 'assistant' | 'settings' | 'admin';
 
 function AppShell() {
-  const { user } = useAuth();
+  const { user, statusMessage, clearStatusMessage } = useAuth();
   const qc = useQueryClient();
   const [activeTab, setActiveTab] = useState<NavTab>('home');
   const [darkMode, setDarkMode] = useState(false);
@@ -155,7 +155,10 @@ function AppShell() {
             </button>
           </div>
 
-          <div className="flex items-center gap-1 relative">
+          <div className="flex items-center gap-2 relative">
+            <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-[#ECF4FF] dark:bg-[#182029] text-xs font-medium">
+              {user.fullName}
+            </span>
             <button
               onClick={() => setShowNotifications((v) => !v)}
               aria-label="Notifications"
@@ -198,7 +201,15 @@ function AppShell() {
           </div>
         </header>
 
-        <main className="p-4 md:p-8 max-w-5xl w-full mx-auto">
+        <main className="p-4 md:p-8 max-w-5xl w-full mx-auto space-y-4">
+          {statusMessage && (
+            <div className="p-3 rounded-lg bg-[#D2F4E0] text-[#0B3B24] text-sm flex items-center justify-between">
+              <span>{statusMessage}</span>
+              <button onClick={clearStatusMessage} className="text-xs font-medium underline ml-4">
+                Dismiss
+              </button>
+            </div>
+          )}
           {activeTab === 'home' && <DashboardView onOpenAdd={openAddTransaction} />}
           {activeTab === 'transactions' && (
             <TransactionsView
