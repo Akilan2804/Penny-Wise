@@ -4,6 +4,7 @@ import com.pennywise.auth.JwtService;
 import com.pennywise.common.AuditEventEntity;
 import com.pennywise.common.AuditEventRepository;
 import com.pennywise.common.AuditService;
+import com.pennywise.finance.TransactionRepository;
 import com.pennywise.notification.NotificationEntity;
 import com.pennywise.notification.NotificationRepository;
 import com.pennywise.user.UserEntity;
@@ -31,6 +32,7 @@ public class WorkspaceController {
     private final AuditService auditService;
     private final JwtService jwtService;
     private final NotificationRepository notificationRepository;
+    private final TransactionRepository transactionRepository;
 
     public WorkspaceController(
             WorkspaceRepository workspaceRepository,
@@ -40,7 +42,8 @@ public class WorkspaceController {
             AuditEventRepository auditEventRepository,
             AuditService auditService,
             JwtService jwtService,
-            NotificationRepository notificationRepository
+            NotificationRepository notificationRepository,
+            TransactionRepository transactionRepository
     ) {
         this.workspaceRepository = workspaceRepository;
         this.memberRepository = memberRepository;
@@ -50,6 +53,7 @@ public class WorkspaceController {
         this.auditService = auditService;
         this.jwtService = jwtService;
         this.notificationRepository = notificationRepository;
+        this.transactionRepository = transactionRepository;
     }
 
     public record CreateWorkspaceRequest(@NotBlank String name, String defaultCurrency) {}
@@ -66,6 +70,10 @@ public class WorkspaceController {
             Authentication auth,
             @Valid @RequestBody CreateWorkspaceRequest request
     ) {
+        // BR-10: A user belongs to at most one active workspace
+        if (!workspaceRepository.findForUser(auth.getName()).isEmpty()) {
+            throw new IllegalArgumentException("You already belong to an active workspace");
+        }
         WorkspaceEntity ws = new WorkspaceEntity();
         ws.setName(request.name().trim());
         ws.setOwnerUserId(auth.getName());
@@ -117,6 +125,10 @@ public class WorkspaceController {
                 .orElseThrow(() -> new IllegalArgumentException("Workspace not found"));
         if (!"OWNER".equals(actor.getRole()) && !"MANAGER".equals(actor.getRole())) {
             throw new IllegalArgumentException("Only owners or managers can invite members");
+        }
+        // BR-11: A workspace has at most 10 active members
+        if (memberRepository.findByWorkspaceId(workspaceId).size() >= 10) {
+            throw new IllegalArgumentException("Workspace member limit (10) reached");
         }
         WorkspaceInvitationEntity inv = new WorkspaceInvitationEntity();
         inv.setWorkspaceId(workspaceId);
@@ -170,6 +182,12 @@ public class WorkspaceController {
         invitationRepository.save(inv);
 
         if (memberRepository.findByWorkspaceIdAndUserId(inv.getWorkspaceId(), user.getId()).isEmpty()) {
+            if (!workspaceRepository.findForUser(user.getId()).isEmpty()) {
+                throw new IllegalArgumentException("You already belong to an active workspace");
+            }
+            if (memberRepository.findByWorkspaceId(inv.getWorkspaceId()).size() >= 10) {
+                throw new IllegalArgumentException("Workspace member limit (10) reached");
+            }
             WorkspaceMemberEntity member = new WorkspaceMemberEntity();
             member.setWorkspaceId(inv.getWorkspaceId());
             member.setUserId(user.getId());
@@ -209,6 +227,14 @@ public class WorkspaceController {
             throw new IllegalArgumentException("Workspace owner cannot leave without transferring ownership");
         }
         memberRepository.delete(target);
+        // BR-08: Hide departed member's shared records from workspace while owner keeps private copy
+        transactionRepository.findAllOwnedByUser(userId).stream()
+                .filter(t -> workspaceId.equals(t.getWorkspaceId()) && "SHARED".equals(t.getVisibility()))
+                .forEach(t -> {
+                    t.setVisibility("PRIVATE");
+                    t.setWorkspaceId(null);
+                    transactionRepository.save(t);
+                });
         auditService.record(auth.getName(), workspaceId, "MEMBER", userId, "REMOVED", "Left workspace");
         return ResponseEntity.noContent().build();
     }

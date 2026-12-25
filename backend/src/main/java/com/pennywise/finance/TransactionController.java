@@ -167,6 +167,9 @@ public class TransactionController {
         TransactionEntity entity = transactionRepository.findByIdAndOwnerUserId(id, auth.getName())
                 .orElseThrow(() -> new IllegalArgumentException("Transaction not found"));
         entity.setDeleted(true);
+        // BR-14: Deleting a shared transaction revokes its shares in the same operation
+        entity.setVisibility("PRIVATE");
+        entity.setWorkspaceId(null);
         entity.setUpdatedAt(Instant.now());
         transactionRepository.save(entity);
         return ResponseEntity.noContent().build();
