@@ -61,7 +61,11 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOriginPatterns(allowedOrigins);
+        var origins = new java.util.ArrayList<>(allowedOrigins);
+        if (!origins.contains("https://penny-wise-two-rho.vercel.app")) {
+            origins.add("https://penny-wise-two-rho.vercel.app");
+        }
+        config.setAllowedOriginPatterns(origins);
         config.setAllowedMethods(List.of("GET", "POST", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Idempotency-Key", "If-Match", "X-App-Version", "X-Platform"));
         config.setAllowCredentials(true);
