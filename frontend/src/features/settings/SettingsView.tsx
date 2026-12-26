@@ -33,7 +33,14 @@ export function SettingsView() {
         method: 'PATCH',
         body: JSON.stringify(patch),
       }),
-    onSuccess: () => refreshProfile(),
+    onSuccess: async () => {
+      await refreshProfile();
+      qc.invalidateQueries({ queryKey: ['insights-summary'] });
+      qc.invalidateQueries({ queryKey: ['insights-categories'] });
+      qc.invalidateQueries({ queryKey: ['transactions'] });
+      qc.invalidateQueries({ queryKey: ['budgets'] });
+      qc.invalidateQueries({ queryKey: ['goals'] });
+    },
   });
 
   const revokeMutation = useMutation({

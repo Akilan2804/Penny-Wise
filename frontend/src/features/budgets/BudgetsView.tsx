@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '../../lib/api';
+import { currencySymbol } from '../../lib/platform';
+import { useAuth } from '../auth/AuthContext';
 import { CheckCircle2, AlertTriangle, XCircle } from 'lucide-react';
 
 interface BudgetItem {
@@ -16,6 +18,8 @@ interface BudgetItem {
 
 export function BudgetsView() {
   const qc = useQueryClient();
+  const { user } = useAuth();
+  const defaultCurrency = user?.defaultCurrency || 'USD';
   const [name, setName] = useState('');
   const [limit, setLimit] = useState('');
 
@@ -28,7 +32,7 @@ export function BudgetsView() {
     mutationFn: () =>
       apiFetch('/api/v1/budgets', {
         method: 'POST',
-        body: JSON.stringify({ name, limit, currency: 'USD' }),
+        body: JSON.stringify({ name, limit, currency: defaultCurrency }),
       }),
     onSuccess: () => {
       setName('');
@@ -102,7 +106,7 @@ export function BudgetsView() {
               />
             </div>
             <p className="text-xs font-mono tabular-nums text-[#40484B] dark:text-[#BFC8CC]">
-              ${b.spent} of ${b.limit} ({b.percentUsed}%)
+              {currencySymbol(b.currency)}{b.spent} of {currencySymbol(b.currency)}{b.limit} {b.currency} ({b.percentUsed}%)
             </p>
           </div>
         ))}

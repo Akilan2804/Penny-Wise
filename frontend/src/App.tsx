@@ -42,6 +42,12 @@ function AppShell() {
   const [showAddModal, setShowAddModal] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
 
+  const { data: workspaces } = useQuery({
+    queryKey: ['workspaces'],
+    enabled: Boolean(user),
+    queryFn: () => apiFetch<WorkspaceItem[]>('/api/v1/workspaces'),
+  });
+
   const { data: notifications } = useQuery({
     queryKey: ['notifications'],
     enabled: Boolean(user),
@@ -141,7 +147,15 @@ function AppShell() {
               />
             </div>
             <button
-              onClick={() => setActiveWorkspace(activeWorkspace ? null : activeWorkspace)}
+              onClick={() => {
+                if (activeWorkspace) {
+                  setActiveWorkspace(null);
+                } else if (workspaces && workspaces.length > 0) {
+                  setActiveWorkspace(workspaces[0]);
+                } else {
+                  setActiveTab('family');
+                }
+              }}
               className="min-h-[44px] px-3 rounded-lg bg-[#ECF4FF] dark:bg-[#182029] text-sm font-medium flex items-center gap-2"
             >
             {activeWorkspace ? (

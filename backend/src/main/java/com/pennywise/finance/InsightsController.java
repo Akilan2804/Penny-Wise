@@ -1,6 +1,8 @@
 package com.pennywise.finance;
 
 import com.pennywise.common.MoneyUtils;
+import com.pennywise.user.UserEntity;
+import com.pennywise.user.UserRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,14 +17,19 @@ import java.util.Map;
 public class InsightsController {
 
     private final TransactionRepository transactionRepository;
+    private final UserRepository userRepository;
 
-    public InsightsController(TransactionRepository transactionRepository) {
+    public InsightsController(TransactionRepository transactionRepository, UserRepository userRepository) {
         this.transactionRepository = transactionRepository;
+        this.userRepository = userRepository;
     }
 
     @GetMapping("/summary")
     public ResponseEntity<Map<String, Object>> summary(Authentication auth) {
         List<TransactionEntity> txs = transactionRepository.findVisibleToUser(auth.getName());
+        String currency = userRepository.findById(auth.getName())
+                .map(UserEntity::getDefaultCurrency)
+                .orElse("USD");
         long income = txs.stream().filter(t -> "INCOME".equals(t.getType())).mapToLong(TransactionEntity::getAmountMinor).sum();
         long expense = txs.stream().filter(t -> "EXPENSE".equals(t.getType())).mapToLong(TransactionEntity::getAmountMinor).sum();
         long shared = txs.stream().filter(t -> "SHARED".equals(t.getVisibility()) && "EXPENSE".equals(t.getType())).mapToLong(TransactionEntity::getAmountMinor).sum();
@@ -33,7 +40,7 @@ public class InsightsController {
                 "netCashflow", MoneyUtils.fromMinorUnits(income - expense),
                 "sharedExpense", MoneyUtils.fromMinorUnits(shared),
                 "transactionCount", txs.size(),
-                "currency", "USD"
+                "currency", currency
         ));
     }
 

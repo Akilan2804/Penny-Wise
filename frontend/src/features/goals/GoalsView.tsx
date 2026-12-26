@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '../../lib/api';
+import { currencySymbol } from '../../lib/platform';
+import { useAuth } from '../auth/AuthContext';
 
 interface GoalItem {
   id: string;
@@ -13,6 +15,8 @@ interface GoalItem {
 
 export function GoalsView() {
   const qc = useQueryClient();
+  const { user } = useAuth();
+  const defaultCurrency = user?.defaultCurrency || 'USD';
   const [name, setName] = useState('');
   const [target, setTarget] = useState('');
 
@@ -25,7 +29,7 @@ export function GoalsView() {
     mutationFn: () =>
       apiFetch('/api/v1/goals', {
         method: 'POST',
-        body: JSON.stringify({ name, target, currency: 'USD' }),
+        body: JSON.stringify({ name, target, currency: defaultCurrency }),
       }),
     onSuccess: () => {
       setName('');
@@ -96,13 +100,13 @@ export function GoalsView() {
             </div>
             <div className="flex items-center justify-between">
               <span className="text-xs font-mono tabular-nums text-[#40484B] dark:text-[#BFC8CC]">
-                ${g.current} / ${g.target} {g.currency}
+                {currencySymbol(g.currency)}{g.current} / {currencySymbol(g.currency)}{g.target} {g.currency}
               </span>
               <button
                 onClick={() => contributeMutation.mutate({ id: g.id, amount: '50.00' })}
                 className="min-h-[44px] px-3 rounded-lg bg-[#ECF4FF] dark:bg-[#182029] text-xs font-medium"
               >
-                +$50.00
+                +{currencySymbol(g.currency)}50.00
               </button>
             </div>
           </div>

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '../../lib/api';
-import { exportCsvFile } from '../../lib/platform';
+import { currencySymbol, exportCsvFile } from '../../lib/platform';
+import { useAuth } from '../auth/AuthContext';
 import { Download, Lock, Users, ArrowUpRight, ArrowDownRight } from 'lucide-react';
 
 interface SummaryResponse {
@@ -13,10 +14,13 @@ interface SummaryResponse {
 }
 
 export function DashboardView({ onOpenAdd }: { onOpenAdd: () => void }) {
+  const { user } = useAuth();
   const { data, isLoading } = useQuery({
     queryKey: ['insights-summary'],
     queryFn: () => apiFetch<SummaryResponse>('/api/v1/insights/summary'),
   });
+  const activeCurrency = data?.currency || user?.defaultCurrency || 'USD';
+  const sym = currencySymbol(activeCurrency);
 
   const { data: trends } = useQuery({
     queryKey: ['insights-trends'],
@@ -75,10 +79,10 @@ export function DashboardView({ onOpenAdd }: { onOpenAdd: () => void }) {
               </span>
             </div>
             <p className="mt-3 text-2xl font-mono tabular-nums font-semibold">
-              {data?.netCashflow ?? '0.00'} {data?.currency ?? 'USD'}
+              {sym}{data?.netCashflow ?? '0.00'} {activeCurrency}
             </p>
             <p className="mt-1 text-xs text-[#1B6B46] dark:text-[#D2F4E0] inline-flex items-center gap-1">
-              <ArrowUpRight className="w-3.5 h-3.5" /> Income: {data?.totalIncome ?? '0.00'}
+              <ArrowUpRight className="w-3.5 h-3.5" /> Income: {sym}{data?.totalIncome ?? '0.00'}
             </p>
           </div>
 
@@ -90,7 +94,7 @@ export function DashboardView({ onOpenAdd }: { onOpenAdd: () => void }) {
               </span>
             </div>
             <p className="mt-3 text-2xl font-mono tabular-nums font-semibold">
-              −{data?.totalExpense ?? '0.00'} {data?.currency ?? 'USD'}
+              −{sym}{data?.totalExpense ?? '0.00'} {activeCurrency}
             </p>
             <p className="mt-1 text-xs text-[#40484B] dark:text-[#BFC8CC] inline-flex items-center gap-1">
               <ArrowDownRight className="w-3.5 h-3.5" /> {data?.transactionCount ?? 0} authorized records
@@ -105,7 +109,7 @@ export function DashboardView({ onOpenAdd }: { onOpenAdd: () => void }) {
               </span>
             </div>
             <p className="mt-3 text-2xl font-mono tabular-nums font-semibold">
-              {data?.sharedExpense ?? '0.00'} {data?.currency ?? 'USD'}
+              {sym}{data?.sharedExpense ?? '0.00'} {activeCurrency}
             </p>
             <p className="mt-1 text-xs text-[#40484B] dark:text-[#BFC8CC]">
               Explicitly shared expenses
@@ -122,7 +126,7 @@ export function DashboardView({ onOpenAdd }: { onOpenAdd: () => void }) {
               <div key={c.category} className="space-y-1">
                 <div className="flex justify-between text-xs">
                   <span className="font-medium">{c.category}</span>
-                  <span className="font-mono tabular-nums">${c.amount}</span>
+                  <span className="font-mono tabular-nums">{sym}{c.amount}</span>
                 </div>
                 <div className="h-2 rounded-full bg-[#E6EFFA] dark:bg-[#222B33] overflow-hidden">
                   <div

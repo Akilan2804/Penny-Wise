@@ -20,3 +20,18 @@ export async function exportCsvFile(filename: string, csvContent: string): Promi
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
 }
+
+export function currencySymbol(code?: string): string {
+  switch ((code || 'USD').toUpperCase()) {
+    case 'INR':
+      return '₹';
+    case 'EUR':
+      return '€';
+    case 'GBP':
+      return '£';
+    case 'CAD':
+      return 'CA$';
+    default:
+      return '$';
+  }
+}

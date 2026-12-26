@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '../../lib/api';
+import { currencySymbol } from '../../lib/platform';
+import { useAuth } from '../auth/AuthContext';
 import { Lock, Users, Trash2, Search, RotateCcw, Pencil, Upload, Paperclip } from 'lucide-react';
 
 export interface TransactionItem {
@@ -23,6 +25,8 @@ export function TransactionsView({
   activeWorkspaceId: string | null;
 }) {
   const qc = useQueryClient();
+  const { user } = useAuth();
+  const defaultCurrency = user?.defaultCurrency || 'USD';
   const [search, setSearch] = useState('');
   const [showDeleted, setShowDeleted] = useState(false);
   const [editingTx, setEditingTx] = useState<TransactionItem | null>(null);
@@ -56,7 +60,7 @@ export function TransactionsView({
         body: JSON.stringify({
           type,
           amount,
-          currency: 'USD',
+          currency: defaultCurrency,
           title,
           workspaceId: visibility === 'SHARED' ? activeWorkspaceId : null,
           visibility,
@@ -128,7 +132,7 @@ export function TransactionsView({
       .map((line) => {
         const [csvTitle, csvAmount, csvType] = line.split(',').map((s) => s.trim().replace(/^"|"$/g, ''));
         if (!csvTitle || !csvAmount) return null;
-        return { title: csvTitle, amount: csvAmount, type: csvType || 'EXPENSE', currency: 'USD' };
+        return { title: csvTitle, amount: csvAmount, type: csvType || 'EXPENSE', currency: defaultCurrency };
       })
       .filter(Boolean);
     if (rows.length > 0) {
@@ -226,7 +230,7 @@ export function TransactionsView({
                     tx.type === 'INCOME' ? 'text-[#1B6B46] dark:text-[#D2F4E0]' : ''
                   }`}
                 >
-                  {tx.type === 'INCOME' ? '+' : '−'}${tx.amount} {tx.currency}
+                  {tx.type === 'INCOME' ? '+' : '−'}{currencySymbol(tx.currency)}{tx.amount} {tx.currency}
                 </span>
                 {(activeWorkspaceId || tx.visibility === 'SHARED') && (
                   <button
