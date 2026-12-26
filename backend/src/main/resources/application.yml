@@ -42,9 +42,12 @@ management:
   endpoint:
     health:
       show-details: when_authorized
+  health:
+    mail:
+      enabled: false
 
 pennywise:
-  app-url: ${APP_BASE_URL:http://localhost:5173}
+  app-url: ${APP_BASE_URL:https://penny-wise-two-rho.vercel.app}
   cookie:
     secure: ${COOKIE_SECURE:false}
   jwt:
@@ -52,4 +55,4 @@ pennywise:
     access-token-ttl-minutes: 15
     refresh-token-ttl-days: 30
   cors:
-    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost,capacitor://localhost}
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:https://penny-wise-two-rho.vercel.app,http://localhost:5173,http://localhost,capacitor://localhost}
