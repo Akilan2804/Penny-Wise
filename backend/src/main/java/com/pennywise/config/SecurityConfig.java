@@ -65,6 +65,9 @@ public class SecurityConfig {
         if (!origins.contains("https://penny-wise-two-rho.vercel.app")) {
             origins.add("https://penny-wise-two-rho.vercel.app");
         }
+        if (!origins.contains("https://penny-wise-web.vercel.app")) {
+            origins.add("https://penny-wise-web.vercel.app");
+        }
         config.setAllowedOriginPatterns(origins);
         config.setAllowedMethods(List.of("GET", "POST", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Idempotency-Key", "If-Match", "X-App-Version", "X-Platform"));
