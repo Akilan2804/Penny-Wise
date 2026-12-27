@@ -70,11 +70,18 @@ export function BudgetsView() {
         />
         <button
           type="submit"
-          className="min-h-[44px] px-4 rounded-lg bg-[#004352] dark:bg-[#90D0E5] text-white dark:text-[#003642] text-sm font-medium"
+          disabled={createMutation.isPending}
+          className="min-h-[44px] px-4 rounded-lg bg-[#004352] dark:bg-[#90D0E5] text-white dark:text-[#003642] text-sm font-medium disabled:opacity-50"
         >
-          Create budget
+          {createMutation.isPending ? 'Creating...' : 'Create budget'}
         </button>
       </form>
+
+      {createMutation.isError && (
+        <div className="p-3 rounded-lg bg-[#FFDAD5] text-[#930009] text-sm">
+          {createMutation.error instanceof Error ? createMutation.error.message : 'Failed to create budget'}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {data?.map((b) => (

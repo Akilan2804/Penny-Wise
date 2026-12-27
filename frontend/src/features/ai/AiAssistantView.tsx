@@ -92,6 +92,12 @@ export function AiAssistantView() {
         ))}
       </div>
 
+      {askMutation.isError && (
+        <div className="p-3 rounded-lg bg-[#FFDAD5] text-[#930009] text-sm">
+          {askMutation.error instanceof Error ? askMutation.error.message : 'Could not get response'}
+        </div>
+      )}
+
       <form
         onSubmit={(e) => {
           e.preventDefault();

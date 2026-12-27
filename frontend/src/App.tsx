@@ -29,7 +29,15 @@ import { FamilyView, type WorkspaceItem } from './features/workspace/FamilyView'
 import { AiAssistantView } from './features/ai/AiAssistantView';
 import { SettingsView } from './features/settings/SettingsView';
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      refetchOnWindowFocus: false,
+      retry: 1,
+    },
+  },
+});
 
 type NavTab = 'home' | 'transactions' | 'budgets' | 'goals' | 'family' | 'assistant' | 'settings' | 'admin';
 

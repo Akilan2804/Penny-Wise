@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '../../lib/api';
+import { useAuth } from '../auth/AuthContext';
 import { Users, UserPlus } from 'lucide-react';
 
 export interface WorkspaceItem {
@@ -15,6 +16,8 @@ export function FamilyView({
   onSelectWorkspace: (ws: WorkspaceItem) => void;
 }) {
   const qc = useQueryClient();
+  const { user } = useAuth();
+  const defaultCurrency = user?.defaultCurrency || 'USD';
   const [name, setName] = useState('');
   const [inviteEmail, setInviteEmail] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -61,7 +64,7 @@ export function FamilyView({
     mutationFn: () =>
       apiFetch<WorkspaceItem>('/api/v1/workspaces', {
         method: 'POST',
-        body: JSON.stringify({ name, defaultCurrency: 'USD' }),
+        body: JSON.stringify({ name, defaultCurrency }),
       }),
     onSuccess: (ws) => {
       setName('');
@@ -117,11 +120,18 @@ export function FamilyView({
         />
         <button
           type="submit"
-          className="min-h-[44px] px-4 rounded-lg bg-[#004352] dark:bg-[#90D0E5] text-white dark:text-[#003642] text-sm font-medium"
+          disabled={createMutation.isPending}
+          className="min-h-[44px] px-4 rounded-lg bg-[#004352] dark:bg-[#90D0E5] text-white dark:text-[#003642] text-sm font-medium disabled:opacity-50"
         >
-          Create workspace
+          {createMutation.isPending ? 'Creating...' : 'Create workspace'}
         </button>
       </form>
+
+      {createMutation.isError && (
+        <div className="p-3 rounded-lg bg-[#FFDAD5] text-[#930009] text-sm">
+          {createMutation.error instanceof Error ? createMutation.error.message : 'Could not create workspace'}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {workspaces?.map((ws) => (

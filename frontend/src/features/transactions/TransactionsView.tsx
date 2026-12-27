@@ -72,6 +72,8 @@ export function TransactionsView({
       setShowAddModal(false);
       qc.invalidateQueries({ queryKey: ['transactions'] });
       qc.invalidateQueries({ queryKey: ['insights-summary'] });
+      qc.invalidateQueries({ queryKey: ['insights-trends'] });
+      qc.invalidateQueries({ queryKey: ['insights-categories'] });
       qc.invalidateQueries({ queryKey: ['budgets'] });
     },
   });
