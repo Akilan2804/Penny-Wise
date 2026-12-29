@@ -261,7 +261,7 @@ function AppShell() {
       </div>
 
       {/* Mobile Bottom Navigation */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 h-16 bg-white dark:bg-[#141C25] border-t border-[#BFC8CC]/40 dark:border-[#2D363E] flex items-center justify-around px-2">
+      <nav className="md:hidden fixed bottom-0 inset-x-0 min-h-16 pb-safe bg-white dark:bg-[#141C25] border-t border-[#BFC8CC]/40 dark:border-[#2D363E] flex items-center justify-around px-2">
         <button onClick={() => setActiveTab('home')} className="min-h-[44px] min-w-[44px] flex flex-col items-center justify-center text-xs">
           <Home className="w-5 h-5" />
           <span>Home</span>

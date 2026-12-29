@@ -215,7 +215,7 @@ export function TransactionsView({
       <div className="rounded-[10px] bg-white dark:bg-[#141C25] border border-[#BFC8CC]/40 dark:border-[#2D363E] divide-y divide-[#BFC8CC]/30 dark:divide-[#2D363E]">
         {data?.items.length ? (
           data.items.map((tx) => (
-            <div key={tx.id} className="p-4 flex items-center justify-between gap-3">
+            <div key={tx.id} className="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
                 <p className="font-medium text-sm">{tx.title}</p>
                 <div className="flex items-center gap-2 mt-1 text-xs text-[#40484B] dark:text-[#BFC8CC]">

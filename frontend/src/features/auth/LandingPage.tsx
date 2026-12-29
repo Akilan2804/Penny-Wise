@@ -37,17 +37,17 @@ export function LandingPage({ onGetStarted }: { onGetStarted: (mode?: 'login' | 
               choose—with an opt-in AI Finance Assistant.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
               <button
                 onClick={() => onGetStarted('register')}
-                className="min-h-[44px] px-6 rounded-lg bg-[#2F3B65] dark:bg-[#90D0E5] text-white dark:text-[#003642] text-sm font-semibold inline-flex items-center gap-2 hover:opacity-95 shadow-sm"
+                className="w-full sm:w-auto min-h-[44px] px-6 rounded-lg bg-[#2F3B65] dark:bg-[#90D0E5] text-white dark:text-[#003642] text-sm font-semibold inline-flex items-center justify-center gap-2 hover:opacity-95 shadow-sm"
               >
                 Get Started
                 <ArrowRight className="w-4 h-4" />
               </button>
               <button
                 onClick={() => setShowDetails((v) => !v)}
-                className="min-h-[44px] px-5 rounded-lg border border-[#BFC8CC] dark:border-[#2D363E] text-sm font-medium hover:bg-[#ECF4FF] dark:hover:bg-[#182029]"
+                className="w-full sm:w-auto min-h-[44px] px-5 rounded-lg border border-[#BFC8CC] dark:border-[#2D363E] text-sm font-medium hover:bg-[#ECF4FF] dark:hover:bg-[#182029]"
               >
                 {showDetails ? 'Hide Details' : 'Learn More'}
               </button>
@@ -58,7 +58,7 @@ export function LandingPage({ onGetStarted }: { onGetStarted: (mode?: 'login' | 
           <div className="lg:col-span-7 flex justify-center">
             <svg
               viewBox="0 0 640 420"
-              className="w-full max-w-xl h-auto"
+              className="w-full max-w-sm sm:max-w-md lg:max-w-xl h-auto"
               role="img"
               aria-label="PennyWise money management illustration"
             >

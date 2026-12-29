@@ -162,7 +162,7 @@ export function FamilyView({
               e.preventDefault();
               inviteMutation.mutate();
             }}
-            className="flex gap-2"
+            className="flex flex-col sm:flex-row gap-2"
           >
             <input
               type="email"
