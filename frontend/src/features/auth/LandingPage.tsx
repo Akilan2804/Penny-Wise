@@ -8,7 +8,7 @@ export function LandingPage({ onGetStarted }: { onGetStarted: (mode?: 'login' | 
     <div className="min-h-screen bg-[#DCE8F2] dark:bg-[#0B141C] flex items-center justify-center p-4 sm:p-8">
       <div className="w-full max-w-6xl rounded-2xl bg-white dark:bg-[#141C25] shadow-xl border border-[#BFC8CC]/40 dark:border-[#2D363E] overflow-hidden">
         {/* Header */}
-        <header className="px-6 sm:px-10 h-20 border-b border-[#BFC8CC]/30 dark:border-[#2D363E] flex items-center justify-between">
+        <header className="px-6 sm:px-10 h-20 border-b border-[#BFC8CC]/30 dark:border-[#2D363E] flex items-center">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full overflow-hidden ring-1 ring-[#855400]/40 shrink-0 bg-[#FAF6EE]">
               <img src="/logo.jpg" alt="PennyWise" className="w-full h-full object-cover scale-125" />
@@ -16,21 +16,6 @@ export function LandingPage({ onGetStarted }: { onGetStarted: (mode?: 'login' | 
             <span className="text-xl font-bold tracking-tight text-[#004352] dark:text-[#90D0E5]">
               PennyWise
             </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => onGetStarted('login')}
-              className="min-h-[44px] px-4 rounded-lg text-sm font-medium text-[#004352] dark:text-[#90D0E5] hover:bg-[#ECF4FF] dark:hover:bg-[#182029]"
-            >
-              Sign in
-            </button>
-            <button
-              onClick={() => onGetStarted('register')}
-              className="min-h-[44px] px-4 rounded-lg bg-[#004352] dark:bg-[#90D0E5] text-white dark:text-[#003642] text-sm font-medium hover:opacity-95"
-            >
-              Get Started
-            </button>
           </div>
         </header>
 
