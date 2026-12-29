@@ -21,6 +21,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from './lib/api';
 import { AuthProvider, useAuth } from './features/auth/AuthContext';
 import { AuthScreen } from './features/auth/AuthScreen';
+import { LandingPage } from './features/auth/LandingPage';
 import { DashboardView } from './features/dashboard/DashboardView';
 import { TransactionsView } from './features/transactions/TransactionsView';
 import { BudgetsView } from './features/budgets/BudgetsView';
@@ -44,6 +45,7 @@ type NavTab = 'home' | 'transactions' | 'budgets' | 'goals' | 'family' | 'assist
 function AppShell() {
   const { user, statusMessage, clearStatusMessage } = useAuth();
   const qc = useQueryClient();
+  const [entryStep, setEntryStep] = useState<'landing' | 'login' | 'register'>('landing');
   const [activeTab, setActiveTab] = useState<NavTab>('home');
   const [darkMode, setDarkMode] = useState(false);
   const [activeWorkspace, setActiveWorkspace] = useState<WorkspaceItem | null>(null);
@@ -71,7 +73,10 @@ function AppShell() {
   const unreadCount = notifications?.filter((n) => !n.readFlag).length ?? 0;
 
   if (!user) {
-    return <AuthScreen />;
+    if (entryStep === 'landing') {
+      return <LandingPage onGetStarted={(mode) => setEntryStep(mode ?? 'login')} />;
+    }
+    return <AuthScreen initialMode={entryStep} onBack={() => setEntryStep('landing')} />;
   }
 
   const toggleDark = () => {
